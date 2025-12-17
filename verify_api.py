@@ -33,33 +33,30 @@ def test_extract():
         if response.status_code == 200:
             data = response.json()
             print("Response keys:", data.keys())
-            results = data.get("results", {})
-            for key, val in results.items():
-                print(f"Document: {key}")
-                print(f"  Text length: {len(val.get('text', ''))}")
-                print(f"  Images count: {len(val.get('images', {}))}")
-                print(
-                    f"  Layout keys: {val.get('layout', {}).keys() if val.get('layout') else 'None'}"
-                )
-                print(f"  Content list items: {len(val.get('content_list', []))}")
-
-                # Check storage persistence
-                storage_path = val.get("storage_path")
-                if storage_path and os.path.exists(storage_path):
-                    print(f"  Storage path exists: {storage_path}")
-                    files = os.listdir(storage_path)
-                    print(f"  Files in storage: {len(files)} (Should be images only)")
-                    non_images = [
-                        f
-                        for f in files
-                        if not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-                    ]
-                    if non_images:
-                        print(f"  WARNING: Found non-image files: {non_images}")
+            # Iterate over results
+            for doc_name, val in data.get("results", {}).items():
+                print(f"Document: {doc_name}")
+                if "full_content" in val:
+                    content = val["full_content"]
+                    print(f"  Full content length: {len(content)}")
+                    print(f"  Content snippet: {content[:100]}...")
+                    if "![" in content:
+                        print("  Verified: Image placeholders found in content.")
                     else:
-                        print("  Verified: Only images in storage.")
+                        print(
+                            "  Warning: No image placeholders found (maybe no images extracted?)."
+                        )
+
+                if "blocks" in val:
+                    print(f"  Blocks count: {len(val['blocks'])}")
+                    # Check first block
+                    if val["blocks"]:
+                        print(f"  First block type: {val['blocks'][0].get('type')}")
                 else:
-                    print(f"  Storage path not found or empty: {storage_path}")
+                    print(f"  Raw result keys: {val.keys()}")
+
+                # Check backend metadata
+            print(f"Backend: {data.get('backend')}")
 
         else:
             print("Error:", response.text)

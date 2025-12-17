@@ -14,7 +14,3 @@ ftfy
 shapely
 pyclipper
 omegaconf
-vllm
-uvloop
-pymupdf
-aiohttp
