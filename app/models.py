@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict, Any
+from typing import List, Dict, Any
 from pydantic import BaseModel, Field
 
 
@@ -9,6 +9,7 @@ class ExtractRequest(BaseModel):
 
 
 class ExtractResponse(BaseModel):
-    results: Dict[str, Any]
+    results: List[List[Dict[str, Any]]]
+    # results: Dict[str, Any]
     backend: str
     version: str
